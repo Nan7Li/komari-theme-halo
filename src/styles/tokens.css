@@ -1,0 +1,327 @@
+/*
+ * Semantic colors, concentric radii and shared spring tokens.
+ *
+ * Palette: "warm paper". Neutrals are warm greys instead of the iOS cool
+ * greys (light: page #f5f3f1, surface #fdfcfc; dark: page #121211 with cream
+ * ink). Token names keep the --ios-* prefix because every component already
+ * reads them; only the values moved.
+ */
+:root {
+  color-scheme: light;
+
+  --ios-bg: 253 252 252;
+  --ios-bg-2: 245 243 241;
+  --ios-bg-3: 253 252 252;
+  --ios-grouped: 245 243 241;
+  --ios-grouped-2: 253 252 252;
+  --ios-grouped-3: 235 232 228;
+  --ios-elevated: 255 255 255;
+
+  --ios-label: 0 0 0;
+  --ios-label-2: 96 90 83;
+  --ios-label-3: 116 110 102;
+  --ios-label-4: 201 196 189;
+  --ios-separator: 206 201 194;
+  --ios-separator-soft: 67 62 56;
+
+  --ios-fill: rgb(124 114 100 / 0.18);
+  --ios-fill-2: rgb(124 114 100 / 0.14);
+  --ios-fill-3: rgb(124 114 100 / 0.1);
+  --ios-fill-4: rgb(124 114 100 / 0.06);
+
+  --ios-red: 255 59 48;
+  --ios-orange: 255 149 0;
+  --ios-yellow: 255 204 0;
+  --ios-green: 52 199 89;
+  --ios-mint: 0 199 190;
+  --ios-teal: 48 176 199;
+  --ios-cyan: 50 173 230;
+  --ios-blue: 0 122 255;
+  --ios-indigo: 88 86 214;
+  --ios-purple: 175 82 222;
+  --ios-pink: 255 45 85;
+  --ios-gray: 142 142 147;
+
+  /* Warm chrome hues (icon tiles, charts, widget tints) that sit beside the status colours. */
+  --ios-clay: 169 80 42;
+  --ios-olive: 107 103 56;
+  --ios-plum: 122 58 75;
+  --ios-sand: 138 98 64;
+
+  --color-primary-rgb: 30 29 27;
+  --color-on-primary: #ffffff;
+
+  /*
+   * Status: the only four states the UI shows. Fill is the RGB triplet for
+   * tinted backgrounds/dots; ink is a readable text color on that tint.
+   */
+  --status-ok: var(--ios-green);
+  --status-progress: var(--ios-orange);
+  --status-fail: var(--ios-red);
+  --status-idle: var(--ios-gray);
+  --status-ok-ink: 24 120 52;
+  --status-progress-ink: 178 80 0;
+  --status-fail-ink: 196 0 18;
+  --status-fail-bg: 255 222 220;
+  --status-idle-ink: var(--ios-label-2);
+
+  /* Instrument surfaces (data panels, not chrome) */
+  /* Bundled faces (styles/fonts.css), Latin only; CJK falls through to the system font. */
+  --font-sans: "Inter Variable", -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+  --font-readout: "JetBrains Mono Variable", ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+  --instrument-bg: var(--ios-grouped-2);
+
+  /*
+   * Spring curves (--spring-*) and their settle times (--dur-*) come from
+   * springs.gen.css, generated from src/lib/springs.json. Roles below only
+   * alias them so every animation names a role, not a curve.
+   */
+  --press-down: 80ms;
+  --press-up: 160ms;
+  --settle: var(--dur-snappy);
+
+  /*
+   * Motion system (Kowalski / Apple). Anything that moves on screen uses a
+   * spring: --spring-* with its matching --dur-* (the settle time the curve
+   * was sampled over), so a CSS transition and a motion/react spring with the
+   * same role move identically. --ease-out is left for the few non-spring
+   * cases (an instant press-down, colour fades); hover and colour use ease.
+   */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --dur-press: 160ms;
+  --dur-hover: 150ms;
+  --dur-popover: 200ms;
+  --dur-modal: 250ms;
+  --dur-modal-exit: 180ms;
+  --dur-toast: 400ms;
+
+  /* Surfaces: hairline plus a soft lift, not solid borders. */
+  --shadow-card: 0 0 0 0.5px rgb(0 0 0 / 0.07), 0 1px 2px rgb(0 0 0 / 0.04);
+  --shadow-raised: 0 0 0 0.5px rgb(0 0 0 / 0.08), 0 4px 12px rgb(0 0 0 / 0.08);
+  --shadow-overlay: 0 0 0 0.5px rgb(0 0 0 / 0.1), 0 12px 40px rgb(0 0 0 / 0.18);
+
+  /* Timing roles */
+  --t-instant: 120ms;
+  --t-quick: var(--dur-snappy);
+  --t-base: var(--dur-smooth);
+
+  /* Content radii are quieter than floating controls. */
+  --radius-xs: 8px;
+  --radius-sm: 14px;
+  --radius-md: 18px;
+  --radius-lg: 20px;
+  --radius-xl: 36px;
+  --radius-menu: 22px;
+  --radius-pill: 999px;
+
+  /* Density scale */
+  --row-py: 12px;
+  --card-p: 16px;
+}
+
+/*
+ * Desktop (fine pointer, wide window): macOS proportions. Tighter radii,
+ * denser rows and a 13px base, like a native Mac app or Linear.
+ */
+html[data-idiom="mac"] {
+  --radius-xs: 5px;
+  --radius-sm: 7px;
+  --radius-md: 9px;
+  --radius-lg: 11px;
+  --radius-xl: 14px;
+  --radius-menu: 10px;
+  --row-py: 8px;
+  --card-p: 14px;
+}
+html[data-idiom="mac"][data-density="compact"] {
+  --row-py: 5px;
+  --card-p: 12px;
+}
+
+html[data-density="compact"] {
+  --row-py: 9px;
+  --card-p: 12px;
+}
+
+html.dark {
+  color-scheme: dark;
+
+  --ios-bg: 18 18 17;
+  --ios-bg-2: 28 27 26;
+  --ios-bg-3: 42 40 38;
+  --ios-grouped: 18 18 17;
+  --ios-grouped-2: 28 27 26;
+  --ios-grouped-3: 42 40 38;
+  --ios-elevated: 36 34 32;
+
+  --ios-label: 245 242 235;
+  --ios-label-2: 186 181 172;
+  --ios-label-3: 150 145 137;
+  --ios-label-4: 76 73 69;
+  --ios-separator: 60 57 54;
+  --ios-separator-soft: 88 84 79;
+
+  --ios-fill: rgb(134 126 114 / 0.34);
+  --ios-fill-2: rgb(134 126 114 / 0.28);
+  --ios-fill-3: rgb(134 126 114 / 0.22);
+  --ios-fill-4: rgb(134 126 114 / 0.16);
+
+  --ios-red: 255 69 58;
+  --ios-orange: 255 159 10;
+  --ios-yellow: 255 214 10;
+  --ios-green: 48 209 88;
+  --ios-mint: 99 230 226;
+  --ios-teal: 64 200 224;
+  --ios-cyan: 100 210 255;
+  --ios-blue: 10 132 255;
+  --ios-indigo: 94 92 230;
+  --ios-purple: 191 90 242;
+  --ios-pink: 255 55 95;
+  --ios-gray: 142 142 147;
+
+  --ios-clay: 214 124 84;
+  --ios-olive: 168 176 112;
+  --ios-plum: 190 132 150;
+  --ios-sand: 200 166 124;
+
+  --status-ok-ink: 48 209 88;
+  --status-progress-ink: 255 179 64;
+  --status-fail-ink: 255 105 97;
+  --status-fail-bg: 65 35 36;
+
+  --shadow-card: 0 0 0 0.5px rgb(255 255 255 / 0.08), 0 1px 2px rgb(0 0 0 / 0.3);
+  --shadow-raised: 0 0 0 0.5px rgb(255 255 255 / 0.1), 0 4px 12px rgb(0 0 0 / 0.36);
+  --shadow-overlay: 0 0 0 0.5px rgb(255 255 255 / 0.12), 0 16px 48px rgb(0 0 0 / 0.5);
+}
+
+/*
+ * Palette "ink" (水墨, the default). Rice paper with a faint grey-green cast,
+ * ink-black text, and chrome hues taken from the ink-painting palette: 黛 (dai,
+ * blue-black), 赭 (ochre), 墨绿 (ink green), 朱 (cinnabar). The warm-paper
+ * palette ("paper") is the :root/html.dark values above.
+ * Contrast-owned tokens (label-2/-3, separator) stay with high contrast.
+ */
+html:not(.dark)[data-palette="ink"] {
+  --ios-bg: 251 250 247;
+  --ios-bg-2: 243 242 238;
+  --ios-bg-3: 251 250 247;
+  --ios-grouped: 243 242 238;
+  --ios-grouped-2: 251 250 247;
+  --ios-grouped-3: 232 231 226;
+  --ios-elevated: 255 255 253;
+  --ios-label: 22 21 19;
+  --ios-label-4: 196 194 188;
+  --ios-fill: rgb(70 72 68 / 0.16);
+  --ios-fill-2: rgb(70 72 68 / 0.12);
+  --ios-fill-3: rgb(70 72 68 / 0.085);
+  --ios-fill-4: rgb(70 72 68 / 0.05);
+  --ios-clay: 170 52 38;
+  --ios-olive: 74 92 70;
+  --ios-plum: 46 78 88;
+  --ios-sand: 128 104 72;
+}
+html:not(.dark):not([data-contrast="high"])[data-palette="ink"] {
+  --ios-label-2: 84 83 79;
+  --ios-label-3: 110 108 103;
+  --ios-separator: 210 208 202;
+}
+html.dark[data-palette="ink"] {
+  --ios-bg: 16 16 15;
+  --ios-bg-2: 26 26 24;
+  --ios-bg-3: 38 38 36;
+  --ios-grouped: 16 16 15;
+  --ios-grouped-2: 26 26 24;
+  --ios-grouped-3: 38 38 36;
+  --ios-elevated: 33 33 31;
+  --ios-label: 236 233 226;
+  --ios-label-4: 72 71 68;
+  --ios-fill: rgb(130 132 126 / 0.32);
+  --ios-fill-2: rgb(130 132 126 / 0.26);
+  --ios-fill-3: rgb(130 132 126 / 0.2);
+  --ios-fill-4: rgb(130 132 126 / 0.14);
+  --ios-clay: 230 116 96;
+  --ios-olive: 150 172 140;
+  --ios-plum: 140 176 184;
+  --ios-sand: 196 172 136;
+}
+html.dark:not([data-contrast="high"])[data-palette="ink"] {
+  --ios-label-2: 178 176 170;
+  --ios-label-3: 142 140 135;
+  --ios-separator: 56 56 53;
+}
+
+html[data-contrast="high"] {
+  --ios-label-2: 72 72 76;
+  --ios-label-3: 104 104 110;
+  --ios-separator: 142 142 147;
+}
+html.dark[data-contrast="high"] {
+  --ios-label-2: 204 204 210;
+  --ios-label-3: 162 162 168;
+  --ios-separator: 112 112 118;
+}
+
+/*
+ * Reduced motion: springs keep their shape but drop their bounce, and every
+ * duration is shortened so nothing travels slowly. Without the duration
+ * overrides the smooth curve would run longer (515ms) than the spring it
+ * replaces, which is the opposite of what was asked for.
+ */
+html[data-motion="reduced"] {
+  --spring-bouncy: var(--spring-smooth);
+  --spring-snappy: var(--spring-smooth);
+  --spring-jelly: var(--spring-smooth);
+  --spring-tab-lens: var(--spring-smooth);
+  --spring-push: var(--spring-smooth);
+  --spring-page: var(--spring-smooth);
+  --spring-droplet: var(--spring-smooth);
+  --spring-enter: var(--spring-smooth);
+  --spring-pop: var(--spring-smooth);
+  --dur-snappy: 160ms;
+  --dur-bouncy: 160ms;
+  --dur-jelly: 160ms;
+  --dur-tab-lens: 160ms;
+  --dur-push: 180ms;
+  --dur-page: 180ms;
+  --dur-droplet: 160ms;
+  --dur-enter: 160ms;
+  --dur-pop: 160ms;
+  --dur-smooth: 200ms;
+  --press-up: 160ms;
+  --settle: 160ms;
+}
+
+/* The system preference means the same thing to the CSS layer as it already
+   does to motion/react (motionModeSnapshot): reduced, unless motion is off. */
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-motion="off"]) {
+    --spring-bouncy: var(--spring-smooth);
+    --spring-snappy: var(--spring-smooth);
+    --spring-jelly: var(--spring-smooth);
+    --spring-tab-lens: var(--spring-smooth);
+    --spring-push: var(--spring-smooth);
+    --spring-page: var(--spring-smooth);
+    --spring-droplet: var(--spring-smooth);
+    --spring-enter: var(--spring-smooth);
+    --spring-pop: var(--spring-smooth);
+    --dur-snappy: 160ms;
+    --dur-bouncy: 160ms;
+    --dur-jelly: 160ms;
+    --dur-tab-lens: 160ms;
+    --dur-push: 180ms;
+    --dur-page: 180ms;
+    --dur-droplet: 160ms;
+    --dur-enter: 160ms;
+    --dur-pop: 160ms;
+    --dur-smooth: 200ms;
+    --press-up: 160ms;
+    --settle: 160ms;
+
+  }
+}
+html[data-motion="off"] *,
+html[data-motion="off"] *::before,
+html[data-motion="off"] *::after {
+  animation: none !important;
+  transition: none !important;
+}

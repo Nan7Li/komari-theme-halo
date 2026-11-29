@@ -1,0 +1,100 @@
+@import "tailwindcss";
+@import "./springs.gen.css";
+@import "./tokens.css";
+@import "./glass.css";
+@import "./motion.css";
+@import "./halo.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+  }
+  body {
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    color: rgb(var(--ios-label));
+    background-color: rgb(var(--ios-grouped));
+    overflow: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+    color: inherit;
+  }
+  :focus-visible {
+    outline: 2px solid rgb(var(--color-primary-rgb));
+    outline-offset: 2px;
+  }
+}
+
+/* Component classes live in @layer components so Tailwind utilities still override them. */
+@layer components {
+  .surface-card {
+    background-color: rgb(var(--ios-grouped-2));
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+  }
+  .text-label { color: rgb(var(--ios-label)); }
+  .text-label-2 { color: rgb(var(--ios-label-2)); }
+  .text-label-3 { color: rgb(var(--ios-label-3)); }
+  .text-tint { color: rgb(var(--color-primary-rgb)); }
+  .bg-tint { background-color: rgb(var(--color-primary-rgb)); color: var(--color-on-primary); }
+  .bg-tint-soft { background-color: rgb(var(--color-primary-rgb) / 0.13); color: rgb(var(--color-primary-rgb)); }
+
+  .ios-input {
+    width: 100%;
+    border-radius: var(--radius-sm);
+    background-color: var(--ios-fill-3);
+    border: 0.5px solid rgb(var(--ios-separator) / 0.48);
+    padding: 10px 14px;
+    font-size: 14.5px;
+    line-height: 1.35;
+    outline: none;
+    transition: box-shadow var(--dur-hover) ease, background-color var(--dur-hover) ease, border-color var(--dur-hover) ease;
+  }
+  .ios-input:focus {
+    background-color: rgb(var(--ios-grouped-2));
+    border-color: rgb(var(--color-primary-rgb) / 0.85);
+    box-shadow: 0 0 0 3.5px rgb(var(--color-primary-rgb) / 0.18);
+  }
+  .ios-divider {
+    height: 0.5px;
+    background-color: rgb(var(--ios-separator) / 0.5);
+  }
+  .ios-scroll {
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+  .ios-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+  .ios-scroll::-webkit-scrollbar-track { background: transparent; }
+  .ios-scroll::-webkit-scrollbar-thumb { background: rgb(var(--ios-label-3) / 0.28); border-radius: 999px; }
+  .ios-scroll::-webkit-scrollbar-thumb:hover { background: rgb(var(--ios-label-2) / 0.45); }
+
+  /* Status: pick one of the four, then any status-* surface follows it. */
+  .status-ok { --status: var(--status-ok); --status-ink: var(--status-ok-ink); }
+  .status-progress { --status: var(--status-progress); --status-ink: var(--status-progress-ink); }
+  .status-fail { --status: var(--status-fail); --status-ink: var(--status-fail-ink); }
+  .status-idle { --status: var(--status-idle); --status-ink: var(--status-idle-ink); }
+  .status-pill { background: rgb(var(--status) / 0.16); color: rgb(var(--status-ink)); }
+  .status-idle.status-pill { background: var(--ios-fill-3); }
+  html.dark .status-pill:not(.status-idle, .status-fail) { background: rgb(var(--status) / 0.2); }
+  .status-fail.status-pill { background: rgb(var(--status-fail-bg)); color: rgb(var(--status-fail-ink)); }
+
+  /* Instrument readouts: monospaced, tabular digits so values never reflow. */
+  .readout {
+    font-family: var(--font-readout);
+    font-variant-numeric: tabular-nums slashed-zero;
+    letter-spacing: -0.01em;
+  }
+}

@@ -1,0 +1,222 @@
+/*
+ * Motion layer — expressive profile.
+ *
+ * Halo is meant to feel alive: everything that arrives overshoots and
+ * settles. The curves are real springs sampled into CSS linear() by
+ * scripts/gen-springs.mjs (src/lib/springs.json), and the same springs drive
+ * motion/react, so CSS and JS motion land with the same bounce.
+ *
+ *   --spring-page     tab-to-tab slide      ~13% overshoot, 619ms
+ *   --spring-droplet  selected-tab droplet  ~20% overshoot, 554ms
+ *   --spring-enter    cards and rows rising ~17% overshoot, 688ms
+ *   --spring-pop      presses, badges, icons ~30% overshoot, 575ms
+ *   --spring-push     drill-in page          no overshoot (its edge would show)
+ *
+ * Only transform and opacity move. Reduced motion keeps short fades and drops
+ * movement; Off removes everything (tokens.css).
+ */
+
+/* ---------- Press: sink on pointer-down, spring back past rest on release ---------- */
+.ios-press,
+.ios-key,
+.ios-call-btn {
+  transition-property: transform, background-color, color;
+  transition-duration: var(--dur-pop), var(--dur-hover), var(--dur-hover);
+  transition-timing-function: var(--spring-pop), ease, ease;
+}
+/* [data-pressed] is set from pointer events (lib/press.ts) so touch shows it instantly; :active covers keyboard. */
+.ios-press:not(:disabled):active,
+.ios-press[data-pressed],
+.ios-key:active,
+.ios-key.is-pressed,
+.ios-key[data-pressed],
+.ios-call-btn:not(:disabled):active,
+.ios-call-btn[data-pressed] {
+  transition-duration: 90ms, 0ms, 0ms;
+  transition-timing-function: cubic-bezier(0.2, 0, 0, 1), ease, ease;
+}
+.ios-press:not(:disabled):active,
+.ios-press[data-pressed] { transform: scale(0.94); }
+.ios-key:active,
+.ios-key.is-pressed,
+.ios-key[data-pressed],
+.ios-call-btn:not(:disabled):active,
+.ios-call-btn[data-pressed] { transform: scale(0.88); }
+
+/* Switch: the thumb is thrown between two stops and wobbles into place. */
+.ios-switch-thumb { transition: transform var(--dur-droplet) var(--spring-droplet); }
+@media (pointer: coarse) {
+  .ios-switch::before { content: ""; position: absolute; inset: -9px 0; }
+}
+
+/* Count badges pop in from small and overshoot. */
+@keyframes badge-in {
+  from { opacity: 0; transform: scale(0.3); }
+}
+.ios-badge-pop { animation: badge-in var(--dur-pop) var(--spring-pop) backwards; }
+
+@keyframes fade-in {
+  from { opacity: 0; }
+}
+
+/* The selected tab's icon pops: squashes down, overshoots up, settles. */
+@keyframes nav-icon-pop {
+  0% { transform: scale(0.6) translateY(3px); }
+  100% { transform: none; }
+}
+.nav-icon.is-active { animation: nav-icon-pop var(--dur-pop) var(--spring-pop) both; transform-origin: 50% 70%; }
+html[data-motion="reduced"] .nav-icon.is-active,
+html[data-motion="off"] .nav-icon.is-active { animation: none; }
+@media (prefers-reduced-motion: reduce) { .nav-icon.is-active { animation: none; } }
+
+/* Headline numbers squash and overshoot as their count lands. */
+@keyframes value-pop {
+  0% { transform: scale(1); }
+  30% { transform: scale(0.82, 1.12); }
+  100% { transform: none; }
+}
+.rolling-value { display: inline-block; transform-origin: 30% 80%; }
+.rolling-value.is-popping { animation: value-pop var(--dur-pop) var(--spring-pop) both; animation-delay: var(--pop-delay, 0ms); }
+html[data-motion="reduced"] .rolling-value.is-popping,
+html[data-motion="off"] .rolling-value.is-popping { animation: none; }
+@media (prefers-reduced-motion: reduce) { .rolling-value.is-popping { animation: none; } }
+
+/* ---------- Staggered entrance: cards and rows rise in one after another ---------- */
+/*
+ * Put .halo-stagger on a container; its direct children rise from below with
+ * the enter spring, 45ms apart. Page frames are keyed by route, so this runs
+ * on every tab switch, inside the page slide.
+ * --stagger-y sets the travel (rows inside a card use a shorter one).
+ */
+@keyframes stagger-rise {
+  from { opacity: 0; transform: translate3d(0, var(--stagger-y, 36px), 0) scale(var(--stagger-scale, 0.9)); }
+}
+.halo-stagger > * {
+  animation: stagger-rise var(--dur-enter) var(--spring-enter) backwards;
+  animation-delay: calc(var(--stagger-i, 0) * 45ms + var(--stagger-base, 60ms));
+}
+.halo-stagger.is-rows { --stagger-y: 22px; --stagger-scale: 0.96; }
+.halo-stagger > :nth-child(2) { --stagger-i: 1; }
+.halo-stagger > :nth-child(3) { --stagger-i: 2; }
+.halo-stagger > :nth-child(4) { --stagger-i: 3; }
+.halo-stagger > :nth-child(5) { --stagger-i: 4; }
+.halo-stagger > :nth-child(6) { --stagger-i: 5; }
+.halo-stagger > :nth-child(7) { --stagger-i: 6; }
+.halo-stagger > :nth-child(8) { --stagger-i: 7; }
+.halo-stagger > :nth-child(9) { --stagger-i: 8; }
+.halo-stagger > :nth-child(n + 10) { --stagger-i: 9; }
+/* A second group on the same page starts after the first has mostly landed. */
+.halo-stagger.is-late { --stagger-base: 200ms; }
+.halo-stagger.is-later { --stagger-base: 320ms; }
+
+/* ---------- Page transitions (View Transitions, run on the compositor) ---------- */
+.ios-page-frame { view-transition-name: ios-page; }
+.ios-floating-nav { view-transition-name: ios-tabbar; }
+
+html[data-nav]::view-transition-old(root),
+html[data-nav]::view-transition-new(root) { animation: none; }
+html[data-nav]::view-transition-group(ios-page) { animation: none; overflow: clip; }
+html[data-nav]::view-transition-group(ios-tabbar) { z-index: 30; animation: none; }
+html[data-nav]::view-transition-old(ios-tabbar) { display: none; }
+html[data-nav]::view-transition-new(ios-tabbar) { animation: none; }
+html[data-nav]::view-transition-old(ios-page),
+html[data-nav]::view-transition-new(ios-page) {
+  animation-fill-mode: both;
+  mix-blend-mode: normal;
+  transform-origin: 50% 40%;
+}
+
+/* Drill in / out: edge-anchored, so it lands without overshoot; the page behind sinks. */
+html[data-nav="push"]::view-transition-old(ios-page),
+html[data-nav="push"]::view-transition-new(ios-page),
+html[data-nav="pop"]::view-transition-old(ios-page),
+html[data-nav="pop"]::view-transition-new(ios-page) {
+  animation-duration: var(--dur-push);
+  animation-timing-function: var(--spring-push);
+}
+@keyframes nav-push-new { from { transform: translate3d(100%, 0, 0); } }
+@keyframes nav-push-old { to { transform: translate3d(-30%, 0, 0) scale(0.92); opacity: 0.55; filter: brightness(0.9); } }
+@keyframes nav-pop-new { from { transform: translate3d(-30%, 0, 0) scale(0.92); opacity: 0.55; filter: brightness(0.9); } }
+@keyframes nav-pop-old { to { transform: translate3d(100%, 0, 0); } }
+html[data-nav="push"]::view-transition-old(ios-page) { animation-name: nav-push-old; z-index: 0; }
+html[data-nav="push"]::view-transition-new(ios-page) { animation-name: nav-push-new; z-index: 1; box-shadow: -12px 0 36px rgb(0 0 0 / 0.18); }
+html[data-nav="pop"]::view-transition-old(ios-page) { animation-name: nav-pop-old; z-index: 1; box-shadow: -12px 0 36px rgb(0 0 0 / 0.18); }
+html[data-nav="pop"]::view-transition-new(ios-page) { animation-name: nav-pop-new; z-index: 0; }
+
+/*
+ * Sideways between tabs: the old page is flicked away first (180ms, mostly
+ * gone by 100ms), then the new one swings in from the side the tab sits on,
+ * overshoots past centre and settles. Starting the new page 50ms late keeps
+ * the two from double-exposing (titles stacking on top of each other).
+ */
+@keyframes nav-side-in-right { from { transform: translate3d(42%, 0, 0) scale(0.86) rotate(1.5deg); opacity: 0; } }
+@keyframes nav-side-in-left { from { transform: translate3d(-42%, 0, 0) scale(0.86) rotate(-1.5deg); opacity: 0; } }
+@keyframes nav-side-out-left { 55% { opacity: 0.1; } to { transform: translate3d(-20%, 0, 0) scale(0.88); opacity: 0; } }
+@keyframes nav-side-out-right { 55% { opacity: 0.1; } to { transform: translate3d(20%, 0, 0) scale(0.88); opacity: 0; } }
+html[data-nav="forward"]::view-transition-new(ios-page),
+html[data-nav="back"]::view-transition-new(ios-page) {
+  z-index: 1;
+  animation-duration: var(--dur-page);
+  animation-delay: 50ms;
+  animation-timing-function: var(--spring-page);
+}
+html[data-nav="forward"]::view-transition-old(ios-page),
+html[data-nav="back"]::view-transition-old(ios-page) {
+  z-index: 0;
+  animation-duration: 180ms;
+  animation-timing-function: cubic-bezier(0.4, 0, 1, 1);
+}
+html[data-nav="forward"]::view-transition-new(ios-page) { animation-name: nav-side-in-right; }
+html[data-nav="forward"]::view-transition-old(ios-page) { animation-name: nav-side-out-left; }
+html[data-nav="back"]::view-transition-new(ios-page) { animation-name: nav-side-in-left; }
+html[data-nav="back"]::view-transition-old(ios-page) { animation-name: nav-side-out-right; }
+
+/* Theme and accent changes cross-fade instead of jumping in brightness. */
+html:not([data-nav])::view-transition-old(root),
+html:not([data-nav])::view-transition-new(root) {
+  animation-duration: var(--dur-smooth);
+  animation-timing-function: var(--spring-smooth);
+}
+
+/* ---------- Reduced motion: gentler, not zero. Movement goes; opacity stays. ---------- */
+html[data-motion="reduced"] .ios-press[data-pressed],
+html[data-motion="reduced"] .ios-key[data-pressed],
+html[data-motion="reduced"] .ios-call-btn[data-pressed],
+html[data-motion="off"] .ios-press[data-pressed],
+html[data-motion="off"] .ios-key[data-pressed],
+html[data-motion="off"] .ios-call-btn[data-pressed],
+html[data-motion="reduced"] .ios-press:active,
+html[data-motion="reduced"] .ios-key:active,
+html[data-motion="reduced"] .ios-key.is-pressed,
+html[data-motion="reduced"] .ios-call-btn:active,
+html[data-motion="off"] .ios-press:active,
+html[data-motion="off"] .ios-key:active,
+html[data-motion="off"] .ios-key.is-pressed,
+html[data-motion="off"] .ios-call-btn:active { transform: none; }
+html[data-motion="reduced"] .ios-badge-pop,
+html[data-motion="reduced"] .halo-stagger > * { animation-name: fade-in; animation-duration: 160ms; animation-delay: 0ms; }
+html[data-motion="reduced"] .ios-switch-thumb { transition-duration: 0ms; }
+html[data-motion="off"]::view-transition-old(root),
+html[data-motion="off"]::view-transition-new(root) { animation: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ios-press:active,
+  .ios-press[data-pressed],
+  .ios-key:active,
+  .ios-key.is-pressed,
+  .ios-key[data-pressed],
+  .ios-call-btn:active,
+  .ios-call-btn[data-pressed] { transform: none; }
+  .ios-badge-pop,
+  .halo-stagger > * { animation-name: fade-in; animation-duration: 160ms; animation-delay: 0ms; }
+  html::view-transition-old(ios-page),
+  html::view-transition-new(ios-page) { animation: none; }
+}
+
+/* ---------- Conversation switch: a plain crossfade in place (no slide, no scale) ---------- */
+@keyframes thread-fade-in { from { opacity: 0; } to { opacity: 1; } }
+.thread-fade { animation: thread-fade-in 200ms cubic-bezier(0.2, 0, 0, 1) both; }
+.thread-fade-none { animation: none; }
+html[data-motion="reduced"] .thread-fade { animation-duration: 120ms; }
+html[data-motion="off"] .thread-fade { animation: none; }
+@media (prefers-reduced-motion: reduce) { .thread-fade { animation-duration: 120ms; } }

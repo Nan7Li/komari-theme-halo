@@ -1,0 +1,307 @@
+/*
+ * iOS 27 Liquid Glass Material Engine.
+ *
+ * One continuous input (--glass-clarity: 0..1) drives blur, tint, saturation,
+ * specular rim, and outer edge separation across all floating controls.
+ * Default clarity = 0.14 (authentic crystal-clear iOS 27 Liquid Glass bubble).
+ */
+:root {
+  --glass-clarity: 0.14;
+  --glass-tint: 255 255 255;
+  --glass-edge: 0 0 0;
+  --glass-edge-alpha: calc(0.08 + 0.06 * var(--glass-clarity));
+  --glass-rim-hi: calc(0.96 - 0.18 * var(--glass-clarity));
+  --glass-rim-lo: 0.16;
+  --glass-inner-light: calc(0.62 - 0.18 * var(--glass-clarity));
+  --glass-inner-shade: 0.08;
+  /* Genuine iOS 27 Liquid Glass: crystal clear at low clarity, smooth frost at high clarity */
+  --glass-alpha: calc(0.07 + 0.78 * var(--glass-clarity));
+  --glass-blur: calc(1.5px + 22px * var(--glass-clarity));
+  --glass-saturate: calc(1.75 - 0.35 * var(--glass-clarity));
+  --glass-brightness: calc(1.05 - 0.03 * var(--glass-clarity));
+  --glass-specular: 255 255 255;
+  --glass-shadow: 0 10px 28px rgb(0 0 0 / 0.09), 0 2px 5px rgb(0 0 0 / 0.05);
+  --wp: 0.3;
+}
+
+/* iOS 27 Dark Mode */
+html.dark {
+  --glass-tint: 44 42 39;
+  --glass-edge-alpha: calc(0.45 + 0.24 * var(--glass-clarity));
+  --glass-rim-hi: calc(0.48 - 0.12 * var(--glass-clarity));
+  --glass-rim-lo: 0.08;
+  --glass-inner-light: 0.2;
+  --glass-inner-shade: 0.34;
+  --glass-alpha: calc(0.16 + 0.68 * var(--glass-clarity));
+  --glass-brightness: calc(0.98 + 0.04 * var(--glass-clarity));
+  --glass-shadow: 0 12px 32px rgb(0 0 0 / 0.46), 0 2px 4px rgb(0 0 0 / 0.3);
+  --wp-dark: 1.3;
+}
+
+html[data-contrast="high"] {
+  --glass-alpha: calc(0.84 + 0.14 * var(--glass-clarity));
+  --glass-edge-alpha: 0.25;
+}
+
+html[data-wallpaper="vivid"] { --wp: 2.05; }
+html[data-wallpaper="off"] { --wp: 0; }
+
+/* .glass-chrome is left out: it sits on sticky headers. */
+:where(.glass, .glass-thick, .glass-tinted, .liquid-glass) {
+  position: relative;
+}
+
+.glass,
+.glass-thick,
+.glass-tinted {
+  isolation: isolate;
+  background-color: rgb(var(--glass-tint) / var(--glass-alpha));
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate)) brightness(var(--glass-brightness));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate)) brightness(var(--glass-brightness));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / calc(var(--glass-rim-hi) * 0.8)),
+    inset 0 -1px 0 rgb(255 255 255 / calc(var(--glass-rim-hi) * 0.32)),
+    inset 0 10px 18px -14px rgb(255 255 255 / var(--glass-inner-light)),
+    inset 0 -10px 16px -14px rgb(0 0 0 / var(--glass-inner-shade)),
+    0 0 0 0.5px rgb(var(--glass-edge) / var(--glass-edge-alpha)),
+    var(--glass-shadow);
+}
+
+/* Static top sheen: light catching the material. No pointer tracking. */
+.glass::before,
+.glass-thick::before,
+.glass-tinted::before,
+.liquid-glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgb(var(--glass-specular) / calc(var(--glass-rim-hi) * 0.22)),
+    transparent 42%
+  );
+}
+
+/* 135-degree optical specular rim highlight for pure-CSS .glass elements */
+.glass::after,
+.glass-thick::after,
+.glass-tinted::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  padding: 1px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+    135deg,
+    rgb(255 255 255 / var(--glass-rim-hi)) 0%,
+    rgb(255 255 255 / calc(var(--glass-rim-hi) * 0.36)) 18%,
+    rgb(255 255 255 / var(--glass-rim-lo)) 42%,
+    rgb(255 255 255 / var(--glass-rim-lo)) 64%,
+    rgb(255 255 255 / calc(var(--glass-rim-hi) * 0.62)) 100%
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+
+/* Thick: sheets, popovers, sidebar */
+.glass-thick {
+  --glass-alpha: calc(0.54 + 0.38 * var(--glass-clarity));
+  --glass-blur: calc(20px + 18px * var(--glass-clarity));
+}
+html.dark .glass-thick {
+  --glass-alpha: calc(0.6 + 0.32 * var(--glass-clarity));
+}
+
+/* macOS 27 Sidebar lets soft ambient wallpaper glow through subtly */
+.mac-sidebar.glass-thick {
+  --glass-alpha: calc(0.42 + 0.46 * var(--glass-clarity));
+}
+html.dark .mac-sidebar.glass-thick {
+  --glass-alpha: calc(0.48 + 0.42 * var(--glass-clarity));
+}
+
+/*
+ * Scroll-edge effect (iOS 27): no bar and no hairline. Content scrolling
+ * under the header is softly blurred and washed toward the page background,
+ * fading out toward the bottom edge so there is no hard line.
+ */
+.glass-chrome { isolation: isolate; }
+.glass-chrome::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 -28px 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(180deg,
+    rgb(var(--ios-grouped) / calc(0.72 + 0.2 * var(--glass-clarity))) 0%,
+    rgb(var(--ios-grouped) / calc(0.4 + 0.3 * var(--glass-clarity))) 62%,
+    rgb(var(--ios-grouped) / 0) 100%);
+  -webkit-backdrop-filter: blur(calc(6px + 14px * var(--glass-clarity))) saturate(1.5);
+  backdrop-filter: blur(calc(6px + 14px * var(--glass-clarity))) saturate(1.5);
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 58%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 58%, transparent 100%);
+}
+
+/*
+ * Small clear-glass controls on the header and keypad: bar buttons and the
+ * line picker. Nearly clear, a crisp top and bottom rim, a soft lift.
+ */
+.toolbar-button,
+.line-picker {
+  background: rgb(var(--glass-tint) / calc(0.42 + 0.4 * var(--glass-clarity)));
+  -webkit-backdrop-filter: blur(calc(4px + 12px * var(--glass-clarity))) saturate(1.7);
+  backdrop-filter: blur(calc(4px + 12px * var(--glass-clarity))) saturate(1.7);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / calc(var(--glass-rim-hi) * 0.9)),
+    inset 0 -1px 0 rgb(255 255 255 / calc(var(--glass-rim-hi) * 0.35)),
+    inset 0 -8px 14px -12px rgb(0 0 0 / var(--glass-inner-shade)),
+    0 0 0 0.5px rgb(var(--glass-edge) / var(--glass-edge-alpha)),
+    0 4px 14px rgb(0 0 0 / 0.08);
+}
+.toolbar-button { color: rgb(var(--ios-label)); }
+@media (hover: hover) and (pointer: fine) {
+  .toolbar-button:hover { background: rgb(var(--glass-tint) / calc(0.6 + 0.3 * var(--glass-clarity))); }
+}
+/* Desktop: plain Mac toolbar buttons, no material. */
+html[data-idiom="mac"] .toolbar-button {
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+  color: rgb(var(--ios-label-2));
+}
+html[data-idiom="mac"] .toolbar-button:hover { background: var(--ios-fill-3); color: rgb(var(--ios-label)); }
+/* The page's one primary action among the toolbar buttons keeps the accent colour. */
+.toolbar-button.toolbar-button-primary,
+html[data-idiom="mac"] .toolbar-button.toolbar-button-primary,
+html[data-idiom="mac"] .toolbar-button.toolbar-button-primary:hover { color: rgb(var(--color-primary-rgb)); }
+html.dark:not([data-idiom="mac"]) .toolbar-button,
+html.dark .line-picker { box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.22),
+    inset 0 -1px 0 rgb(255 255 255 / 0.08),
+    0 0 0 0.5px rgb(255 255 255 / 0.1),
+    0 4px 14px rgb(0 0 0 / 0.32); }
+
+/* Accent tinted glass */
+.glass-tinted {
+  --glass-tint: var(--color-primary-rgb);
+  --glass-alpha: calc(0.82 + 0.14 * var(--glass-clarity));
+  --glass-specular: 255 255 255;
+  color: var(--color-on-primary);
+}
+
+.glass-interactive {
+  transition: background-color var(--dur-hover) ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .glass-interactive:hover {
+    --glass-alpha: calc(0.14 + 0.72 * var(--glass-clarity));
+  }
+  .glass-tinted.glass-interactive:hover {
+    --glass-alpha: calc(0.88 + 0.1 * var(--glass-clarity));
+  }
+}
+
+/* Chromium-only SVG optical convex lens on compact circular .glass-lens buttons */
+html[data-engine="chromium"] .glass-lens {
+  -webkit-backdrop-filter: url(#halo-lens);
+  backdrop-filter: url(#halo-lens);
+}
+
+/* Segmented control thumb: a lens sliding between stops, on the tab-lens spring. */
+.segmented-thumb { transition: transform var(--dur-tab-lens) var(--spring-tab-lens); }
+html[data-motion="reduced"] .segmented-thumb,
+html[data-motion="off"] .segmented-thumb { transition: none; }
+@media (prefers-reduced-motion: reduce) { .segmented-thumb { transition: none; } }
+.glass-seg-thumb {
+  background-color: #ffffff;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.1), 0 0 0 0.5px rgb(0 0 0 / 0.04);
+}
+html.dark .glass-seg-thumb {
+  background-color: rgb(99 99 102 / 0.58);
+  box-shadow: inset 0 0.5px 0 rgb(255 255 255 / 0.16), 0 1px 4px rgb(0 0 0 / 0.32);
+}
+
+/*
+ * Scroll edge effect under the floating tab bar (iOS 26/27): the page colour
+ * fades up behind the glass, so content scrolling underneath loses contrast
+ * and the clear dock keeps its labels readable without becoming opaque.
+ */
+.ios-floating-nav::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 112px;
+  pointer-events: none;
+  background: linear-gradient(
+    to top,
+    rgb(var(--ios-grouped) / 0.95) 0%,
+    rgb(var(--ios-grouped) / 0.95) 46%,
+    rgb(var(--ios-grouped) / 0.6) 72%,
+    rgb(var(--ios-grouped) / 0) 100%
+  );
+}
+html[data-motion="off"] .ios-floating-nav::before { transition: none; }
+
+/* Translucent iOS 27 tab lens droplet: a warm-white lift plus a hairline rim,
+   so the selected tab reads by shape and weight instead of by colour. */
+.ios-tab-droplet {
+  background: linear-gradient(180deg, rgb(255 253 250 / 0.78), rgb(252 248 242 / 0.5));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.95),
+    inset 0 -0.5px 0 rgb(120 100 80 / 0.06),
+    0 0 0 0.5px rgb(120 100 80 / 0.07),
+    0 2px 8px rgb(120 100 80 / 0.1);
+}
+html.dark .ios-tab-droplet {
+  background: linear-gradient(180deg, rgb(255 252 246 / 0.16), rgb(255 252 246 / 0.07));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.2),
+    0 0 0 0.5px rgb(255 255 255 / 0.06),
+    0 2px 8px rgb(0 0 0 / 0.28);
+}
+
+/* Subtle macOS 27 sidebar row highlight */
+.mac-sidebar-active {
+  background-color: rgb(0 0 0 / 0.075);
+}
+html.dark .mac-sidebar-active {
+  background-color: rgb(255 255 255 / 0.12);
+}
+
+/* Ambient multi-radial wallpaper beneath grouped background */
+.halo-wallpaper {
+  background:
+    radial-gradient(56% 45% at 2% 0%, rgb(var(--color-primary-rgb) / calc(0.16 * var(--wp) * var(--wp-dark, 1))), transparent 72%),
+    radial-gradient(46% 42% at 98% 6%, rgb(var(--ios-sand) / calc(0.12 * var(--wp) * var(--wp-dark, 1))), transparent 72%),
+    radial-gradient(54% 46% at 85% 98%, rgb(var(--ios-olive) / calc(0.12 * var(--wp) * var(--wp-dark, 1))), transparent 72%),
+    radial-gradient(44% 44% at 8% 94%, rgb(var(--ios-plum) / calc(0.11 * var(--wp) * var(--wp-dark, 1))), transparent 72%),
+    rgb(var(--ios-grouped));
+}
+
+.glass-scrim {
+  background: rgb(0 0 0 / calc(0.2 + 0.14 * var(--glass-clarity)));
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+html.dark .glass-scrim {
+  background: rgb(0 0 0 / calc(0.48 + 0.14 * var(--glass-clarity)));
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass,
+  .glass-thick,
+  .liquid-glass {
+    background-color: rgb(var(--glass-tint) / 0.96);
+  }
+}

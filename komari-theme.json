@@ -1,0 +1,92 @@
+{
+  "name": {
+    "zh_TW": "Halo",
+    "zh_CN": "Halo",
+    "en": "Halo"
+  },
+  "short": "halo",
+  "description": {
+    "zh_TW": "水墨與暖紙色板的安靜探針主題：實色卡片、分組列表、側欄與液態玻璃 Dock、彈簧動效，含節點詳情圖表、三網回程檢測與三語介面。",
+    "zh_CN": "水墨与暖纸色板的安静探针主题：实色卡片、分组列表、侧栏与液态玻璃 Dock、弹簧动效，含节点详情图表、三网回程检测与三语界面。",
+    "en": "A quiet Komari theme in ink and warm-paper palettes: solid cards, grouped lists, a sidebar and Liquid Glass dock, spring motion, server charts, three-carrier return-route checks and three languages."
+  },
+  "version": "1.0.0",
+  "author": "nan7li",
+  "url": "https://github.com/Nan7Li/komari-theme-halo",
+  "preview": "preview.png",
+  "configuration": {
+    "type": "managed",
+    "name": "Halo",
+    "data": [
+      { "type": "title", "name": "外觀 / Appearance" },
+      {
+        "key": "language",
+        "name": "預設語言 / Default language",
+        "type": "select",
+        "options": "auto,zh-CN,zh-TW,en",
+        "default": "auto",
+        "help": "auto 依瀏覽器語言選擇簡體/繁體/英文。訪客可在「設定」切換。"
+      },
+      {
+        "key": "palette",
+        "name": "畫風",
+        "type": "select",
+        "options": "ink,paper",
+        "default": "ink",
+        "help": "ink 水墨：冷靜的灰白；paper 暖紙：米色紙面。"
+      },
+      {
+        "key": "accent",
+        "name": "強調色",
+        "type": "select",
+        "options": "ink,cinnabar,dai,clay,olive,wine,blue",
+        "default": "ink",
+        "help": "ink 墨、cinnabar 朱砂、dai 黛、clay 陶土、olive 橄欖、wine 酒紅、blue 藍。用於按鈕、選中狀態與圖表。"
+      },
+      {
+        "key": "default_view",
+        "name": "節點預設檢視",
+        "type": "select",
+        "options": "list,grid",
+        "default": "list",
+        "help": "list 列表、grid 卡片。訪客可自行切換。"
+      },
+      {
+        "key": "motion",
+        "name": "動效",
+        "type": "select",
+        "options": "full,reduced,off",
+        "default": "full",
+        "help": "reduced 只保留淡入淡出；off 關閉全部動畫。系統開啟「減少動態效果」時一律視為 reduced。"
+      },
+      { "type": "title", "name": "頁首 / Header" },
+      {
+        "key": "header_style",
+        "name": "頁首樣式",
+        "type": "select",
+        "options": "large,minimal",
+        "default": "large",
+        "help": "large：大標題與副標題；minimal：精簡一行。"
+      },
+      { "key": "site_title", "name": "標題", "type": "string", "default": "", "help": "留空使用 Komari 的站點名稱。" },
+      { "key": "site_subtitle", "name": "副標題", "type": "string", "default": "", "help": "留空使用 Komari 的站點描述。" },
+      { "key": "logo", "name": "Logo 網址", "type": "string", "default": "", "help": "顯示在標題旁的圓角方形圖片。https:// 或站內路徑；留空顯示標題首字。" },
+      {
+        "key": "header_links",
+        "name": "連結按鈕",
+        "type": "string",
+        "default": "",
+        "help": "格式：名稱|網址;名稱|網址（最多 6 個），例如 Telegram|https://t.me/xxx;部落格|https://example.com"
+      },
+      { "key": "announcement", "name": "公告", "type": "string", "default": "", "help": "顯示在頁首下方，訪客可以關閉；內容改了會重新出現。" },
+      {
+        "key": "greeting",
+        "name": "問候語",
+        "type": "select",
+        "options": "off,on",
+        "default": "off",
+        "help": "依訪客當地時間顯示「早安 / 午安 / 晚上好」。"
+      }
+    ]
+  }
+}
